@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>图片字幕生成器</title>
+    
+    <!-- 网站图标 -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='bgGrad' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' style='stop-color:%23667eea;stop-opacity:1'/%3E%3Cstop offset='100%25' style='stop-color:%23764ba2;stop-opacity:1'/%3E%3C/linearGradient%3E%3ClinearGradient id='skyGrad' x1='0%25' y1='0%25' x2='0%25' y2='100%25'%3E%3Cstop offset='0%25' style='stop-color:%2387CEEB;stop-opacity:1'/%3E%3Cstop offset='100%25' style='stop-color:%23B0E0E6;stop-opacity:1'/%3E%3C/linearGradient%3E%3ClinearGradient id='mountainGrad' x1='0%25' y1='100%25' x2='100%25' y2='0%25'%3E%3Cstop offset='0%25' style='stop-color:%23483D8B;stop-opacity:1'/%3E%3Cstop offset='100%25' style='stop-color:%236959CD;stop-opacity:1'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='6' fill='url(%23bgGrad)'/%3E%3Crect x='5' y='7' width='22' height='16' rx='2' fill='url(%23skyGrad)'/%3E%3Cpath d='M5 23 L6 20 L8 22 L10 19 L12 21 L14 18 L16 20 L18 17 L20 19 L22 16 L24 18 L27 23 Z' fill='url(%23mountainGrad)'/%3E%3Cpath d='M7 23 L9 18 L12 20 L15 17 L18 19 L21 16 L25 23 Z' fill='%235F9EA0'/%3E%3Cpath d='M10 23 L12 19 L15 21 L18 18 L22 23 Z' fill='%234682B4'/%3E%3Ccircle cx='22' cy='12' r='1' fill='%23FFFF00'/%3E%3Crect x='4' y='25' width='24' height='4' rx='1' fill='white'/%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" sizes="180x180" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='bgGrad' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' style='stop-color:%23667eea;stop-opacity:1'/%3E%3Cstop offset='100%25' style='stop-color:%23764ba2;stop-opacity:1'/%3E%3C/linearGradient%3E%3ClinearGradient id='skyGrad' x1='0%25' y1='0%25' x2='0%25' y2='100%25'%3E%3Cstop offset='0%25' style='stop-color:%2387CEEB;stop-opacity:1'/%3E%3Cstop offset='100%25' style='stop-color:%23B0E0E6;stop-opacity:1'/%3E%3C/linearGradient%3E%3ClinearGradient id='mountainGrad' x1='0%25' y1='100%25' x2='100%25' y2='0%25'%3E%3Cstop offset='0%25' style='stop-color:%23483D8B;stop-opacity:1'/%3E%3Cstop offset='100%25' style='stop-color:%236959CD;stop-opacity:1'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='30' fill='url(%23bgGrad)'/%3E%3Crect x='30' y='40' width='120' height='80' rx='8' fill='url(%23skyGrad)'/%3E%3Cpath d='M30 120 L40 100 L60 110 L80 95 L100 105 L120 90 L140 100 L160 85 L180 95 L190 120 Z' fill='url(%23mountainGrad)'/%3E%3Cpath d='M40 120 L50 90 L80 100 L110 85 L140 95 L170 80 L180 120 Z' fill='%235F9EA0'/%3E%3Cpath d='M60 120 L70 90 L100 100 L130 85 L160 120 Z' fill='%234682B4'/%3E%3Ccircle cx='130' cy='70' r='5' fill='%23FFFF00'/%3E%3Crect x='25' y='130' width='130' height='20' rx='4' fill='white'/%3E%3C/svg%3E">
+    
+    <!-- Google Fonts - 添加更多字体选择 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@400;500;700&family=Ma+Shan+Zheng&family=ZCOOL+KuaiLe&family=ZCOOL+QingKe+HuangYou&family=Liu+Jian+Mao+Cao&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', 'Noto Sans SC', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(45deg, #4CAF50, #45a049);
+            color: white;
+            text-align: center;
+            padding: 20px;
+            font-size: 28px;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .main-content {
+            display: flex;
+            min-height: 600px;
+        }
+
+        .left-panel {
+            flex: 1;
+            padding: 30px;
+            background: #f8f9fa;
+            border-right: 1px solid #e0e0e0;
+        }
+
+        .right-panel {
+            flex: 1;
+            padding: 30px;
+            background: white;
+        }
+
+        .section {
+            margin-bottom: 25px;
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .section h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 18px;
+            border-bottom: 2px solid #4CAF50;
+            padding-bottom: 8px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .form-row .form-group {
+            flex: 1;
+            margin-bottom: 0;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-weight: 500;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #4CAF50;
+            box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.1);
+        }
+
+        input[type="color"] {
+            height: 45px;
+            cursor: pointer;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+            font-family: inherit;
+        }
+
+        .file-upload {
+            position: relative;
+            display: inline-block;
+            width: 100%;
+        }
+
+        .file-upload input[type="file"] {
+            position: absolute;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+
+        .file-upload-btn {
+            display: block;
+            width: 100%;
+            padding: 12px 20px;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 500;
+            transition: background 0.3s;
+        }
+
+        .file-upload-btn:hover {
+            background: #45a049;
+        }
+
+        .file-name {
+            margin-top: 10px;
+            color: #666;
+            font-size: 14px;
+            font-style: italic;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #45a049;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: #2196F3;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #1976D2;
+            transform: translateY(-2px);
+        }
+
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .preview-container {
+            text-align: center;
+        }
+
+        .preview-title {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .preview-area {
+            border: 2px dashed #ddd;
+            border-radius: 10px;
+            padding: 20px;
+            min-height: 400px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #fafafa;
+            position: relative;
+        }
+
+        .preview-canvas {
+            max-width: 100%;
+            max-height: 500px;
+            border-radius: 8px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+        }
+
+        .preview-placeholder {
+            color: #999;
+            font-size: 18px;
+            text-align: center;
+        }
+
+        .status-message {
+            margin-top: 15px;
+            padding: 10px 15px;
+            border-radius: 6px;
+            font-size: 14px;
+            text-align: center;
+        }
+
+        .status-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .status-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #4CAF50;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-left: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                flex-direction: column;
+            }
+            
+            .left-panel {
+                border-right: none;
+                border-bottom: 1px solid #e0e0e0;
+            }
+            
+            .form-row {
+                flex-direction: column;
+            }
+            
+            .button-group {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            图片字幕生成器
+        </div>
+        
+        <div class="main-content">
+            <div class="left-panel">
+                <div class="section">
+                    <h3>上传图片</h3>
+                    <div class="form-group">
+                        <div class="file-upload">
+                            <input type="file" id="imageInput" accept="image/*">
+                            <button class="file-upload-btn">选择图片</button>
+                        </div>
+                        <div class="file-name" id="fileName">未选择文件</div>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h3>字幕设置</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="subtitleHeight">字幕高度 (像素)</label>
+                            <input type="number" id="subtitleHeight" value="30" min="10" max="100">
+                        </div>
+                        <div class="form-group">
+                            <label for="fontSize">字体大小 (像素)</label>
+                            <input type="number" id="fontSize" value="20" min="8" max="50">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="fontColor">字体颜色</label>
+                            <input type="color" id="fontColor" value="#FFFFFF">
+                        </div>
+                        <div class="form-group">
+                            <label for="outlineColor">轮廓颜色</label>
+                            <input type="color" id="outlineColor" value="#000000">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="fontFamily">字体样式</label>
+                            <select id="fontFamily">
+                                <option value="Microsoft YaHei">微软雅黑</option>
+                                <option value="SimSun">宋体</option>
+                                <option value="SimHei">黑体</option>
+                                <option value="KaiTi">楷体</option>
+                                <option value="Arial">Arial</option>
+                                <optgroup label="Google 字体">
+                                    <option value="'Noto Sans SC', sans-serif">思源黑体</option>
+                                    <option value="'Noto Serif SC', serif">思源宋体</option>
+                                    <option value="'Ma Shan Zheng', cursive">马善政楷体</option>
+                                    <option value="'ZCOOL KuaiLe', cursive">站酷快乐体</option>
+                                    <option value="'ZCOOL QingKe HuangYou', sans-serif">站酷庆科黄油体</option>
+                                    <option value="'Liu Jian Mao Cao', cursive">刘健毛笔草书</option>
+                                </optgroup>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="fontWeight">字体粗细</label>
+                            <select id="fontWeight">
+                                <option value="normal">正常</option>
+                                <option value="bold">粗体</option>
+                                <option value="lighter">细体</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h3>字幕内容</h3>
+                    <div class="form-group">
+                        <label for="subtitleText">字幕内容</label>
+                        <textarea id="subtitleText" placeholder="请输入字幕内容，每行将作为独立的字幕行显示"></textarea>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h3>专属水印</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="watermarkText">水印文字</label>
+                            <input type="text" id="watermarkText" placeholder="请输入水印内容">
+                        </div>
+                        <div class="form-group">
+                            <label for="watermarkSize">水印大小 (像素)</label>
+                            <input type="number" id="watermarkSize" value="16" min="8" max="40">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="watermarkColor">水印颜色</label>
+                            <input type="color" id="watermarkColor" value="#FFFFFF">
+                        </div>
+                        <div class="form-group">
+                            <label for="watermarkOpacity">透明度</label>
+                            <input type="range" id="watermarkOpacity" min="0.1" max="1" step="0.1" value="0.7">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="watermarkFont">水印字体</label>
+                            <select id="watermarkFont">
+                                <option value="Microsoft YaHei">微软雅黑</option>
+                                <option value="SimSun">宋体</option>
+                                <option value="SimHei">黑体</option>
+                                <option value="KaiTi">楷体</option>
+                                <option value="Arial">Arial</option>
+                                <optgroup label="Google 字体">
+                                    <option value="'Noto Sans SC', sans-serif">思源黑体</option>
+                                    <option value="'Noto Serif SC', serif">思源宋体</option>
+                                    <option value="'Ma Shan Zheng', cursive">马善政楷体</option>
+                                    <option value="'ZCOOL KuaiLe', cursive">站酷快乐体</option>
+                                    <option value="'ZCOOL QingKe HuangYou', sans-serif">站酷庆科黄油体</option>
+                                    <option value="'Liu Jian Mao Cao', cursive">刘健毛笔草书</option>
+                                </optgroup>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="watermarkFontWeight">水印字重</label>
+                            <select id="watermarkFontWeight">
+                                <option value="normal">正常</option>
+                                <option value="bold">粗体</option>
+                                <option value="lighter">细体</option>
+                                <option value="100">100</option>
+                                <option value="200">200</option>
+                                <option value="300">300</option>
+                                <option value="400">400</option>
+                                <option value="500">500</option>
+                                <option value="600">600</option>
+                                <option value="700">700</option>
+                                <option value="800">800</option>
+                                <option value="900">900</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="watermarkPosition">位置</label>
+                            <select id="watermarkPosition">
+                                <option value="bottom-right">右下角</option>
+                                <option value="bottom-left">左下角</option>
+                                <option value="top-right">右上角</option>
+                                <option value="top-left">左上角</option>
+                                <option value="center">居中</option>
+                                <option value="diagonal-bottom-right">对角线右下</option>
+                                <option value="diagonal-bottom-left">对角线左下</option>
+                                <option value="diagonal-top-right">对角线右上</option>
+                                <option value="diagonal-top-left">对角线左上</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="watermarkMargin">边距 (像素)</label>
+                            <input type="number" id="watermarkMargin" value="20" min="5" max="50">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <div class="button-group">
+                        <button class="btn btn-primary" id="generateBtn" disabled>生成字幕图片</button>
+                        <button class="btn btn-secondary" id="saveBtn" disabled>保存图片</button>
+                    </div>
+                    <div id="statusMessage"></div>
+                </div>
+            </div>
+
+            <div class="right-panel">
+                <div class="preview-container">
+                    <h3 class="preview-title">预览</h3>
+                    <div class="preview-area">
+                        <div class="preview-placeholder" id="previewPlaceholder">
+                            请先上传图片以查看预览效果
+                        </div>
+                        <canvas id="previewCanvas" class="preview-canvas" style="display: none;"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class ImageSubtitleGenerator {
+            constructor() {
+                this.originalImage = null;
+                this.processedImage = null;
+                this.canvas = document.getElementById('previewCanvas');
+                this.ctx = this.canvas.getContext('2d');
+                this.initializeEventListeners();
+            }
+
+            initializeEventListeners() {
+                // 图片上传
+                document.getElementById('imageInput').addEventListener('change', (e) => this.handleImageUpload(e));
+                
+                // 字幕设置变化时实时更新预览
+                ['subtitleHeight', 'fontSize', 'fontColor', 'outlineColor', 'fontFamily', 'fontWeight', 'subtitleText', 
+                 'watermarkText', 'watermarkSize', 'watermarkColor', 'watermarkOpacity', 'watermarkPosition', 'watermarkMargin',
+                 'watermarkFont', 'watermarkFontWeight'].forEach(id => {
+                    document.getElementById(id).addEventListener('input', () => this.updatePreview());
+                });
+
+                // 按钮事件
+                document.getElementById('generateBtn').addEventListener('click', () => this.generateSubtitleImage());
+                document.getElementById('saveBtn').addEventListener('click', () => this.saveImage());
+            }
+
+            handleImageUpload(event) {
+                const file = event.target.files[0];
+                if (!file) return;
+
+                document.getElementById('fileName').textContent = file.name;
+                
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        this.originalImage = img;
+                        this.updatePreview();
+                        document.getElementById('generateBtn').disabled = false;
+                        document.getElementById('previewPlaceholder').style.display = 'none';
+                        document.getElementById('previewCanvas').style.display = 'block';
+                    };
+                    img.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
+
+            updatePreview() {
+                if (!this.originalImage) return;
+
+                const subtitleHeight = parseInt(document.getElementById('subtitleHeight').value);
+                const fontSize = parseInt(document.getElementById('fontSize').value);
+                const fontColor = document.getElementById('fontColor').value;
+                const outlineColor = document.getElementById('outlineColor').value;
+                const fontFamily = document.getElementById('fontFamily').value;
+                const fontWeight = document.getElementById('fontWeight').value;
+                const subtitleText = document.getElementById('subtitleText').value;
+
+                this.drawImageWithSubtitles(subtitleHeight, fontSize, fontColor, outlineColor, fontFamily, fontWeight, subtitleText, false);
+            }
+
+            drawImageWithSubtitles(subtitleHeight, fontSize, fontColor, outlineColor, fontFamily, fontWeight, subtitleText, isFinal = false) {
+                const lines = subtitleText.split('\n').filter(line => line.trim());
+                if (lines.length === 0) {
+                    // 如果没有字幕，只显示原图
+                    this.canvas.width = this.originalImage.width;
+                    this.canvas.height = this.originalImage.height;
+                    this.ctx.drawImage(this.originalImage, 0, 0);
+                    return;
+                }
+
+                // 计算画布尺寸（第一行字幕在原图上，后续字幕行在原图下方）
+                const canvasWidth = this.originalImage.width;
+                const canvasHeight = this.originalImage.height + (subtitleHeight * Math.max(0, lines.length - 1));
+                
+                this.canvas.width = canvasWidth;
+                this.canvas.height = canvasHeight;
+
+                // 绘制原图
+                this.ctx.drawImage(this.originalImage, 0, 0);
+
+                // 提取原图底部区域作为所有字幕行的统一背景
+                const bottomRegionHeight = Math.min(subtitleHeight, this.originalImage.height);
+                const tempCanvas = document.createElement('canvas');
+                const tempCtx = tempCanvas.getContext('2d');
+                tempCanvas.width = canvasWidth;
+                tempCanvas.height = bottomRegionHeight;
+                
+                // 从原图底部提取背景
+                tempCtx.drawImage(
+                    this.originalImage,
+                    0, this.originalImage.height - bottomRegionHeight,
+                    canvasWidth, bottomRegionHeight,
+                    0, 0,
+                    canvasWidth, bottomRegionHeight
+                );
+
+                // 设置字体样式
+                this.ctx.font = `${fontWeight} ${fontSize}px ${fontFamily}`;
+                this.ctx.textAlign = 'center';
+                this.ctx.textBaseline = 'middle';
+
+                // 绘制每行字幕
+                lines.forEach((line, index) => {
+                    let yPosition, bgY;
+                    
+                    if (index === 0) {
+                        // 第一行字幕 - 显示在原图底部上
+                        yPosition = this.originalImage.height - (subtitleHeight / 2);
+                        bgY = this.originalImage.height - subtitleHeight;
+                    } else {
+                        // 后续字幕行 - 显示在原图下方
+                        yPosition = this.originalImage.height + ((index - 1) * subtitleHeight) + (subtitleHeight / 2);
+                        bgY = this.originalImage.height + ((index - 1) * subtitleHeight);
+                    }
+                    
+                    // 绘制统一的原图底部背景
+                    this.ctx.drawImage(tempCanvas, 0, bgY);
+                    
+                    // 统一使用半透明黑色背景
+                    this.ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
+                    this.ctx.fillRect(0, bgY, canvasWidth, subtitleHeight);
+                    
+                    // 如果不是最后一行，绘制分隔线（包括第一行和第二行之间）
+                    if (index < lines.length - 1) {
+                        // 设置为白色细分割线
+                        this.ctx.strokeStyle = 'rgba(255, 255, 255, 0.8)';
+                        this.ctx.lineWidth = 0.8;
+                        this.ctx.beginPath();
+                        this.ctx.moveTo(0, bgY + subtitleHeight - 0.5);
+                        this.ctx.lineTo(canvasWidth, bgY + subtitleHeight - 0.5);
+                        this.ctx.stroke();
+                    }
+                });
+
+                // 绘制专属水印
+                this.drawWatermark(this.ctx, canvasWidth, canvasHeight);
+
+                // 绘制字幕文字（带轮廓）
+                lines.forEach((line, index) => {
+                    let yPosition;
+                    if (index === 0) {
+                        yPosition = this.originalImage.height - (subtitleHeight / 2);
+                    } else {
+                        yPosition = this.originalImage.height + ((index - 1) * subtitleHeight) + (subtitleHeight / 2);
+                    }
+
+                    // 绘制文字轮廓
+                    this.ctx.strokeStyle = outlineColor;
+                    this.ctx.lineWidth = 2;
+                    this.ctx.strokeText(line, canvasWidth / 2, yPosition);
+
+                    // 绘制文字填充
+                    this.ctx.fillStyle = fontColor;
+                    this.ctx.fillText(line, canvasWidth / 2, yPosition);
+                });
+
+                this.processedImage = this.canvas.toDataURL();
+            }
+
+            drawWatermark(ctx, canvasWidth, canvasHeight) {
+                const watermarkText = document.getElementById('watermarkText').value;
+                if (!watermarkText) return;
+
+                const watermarkSize = parseInt(document.getElementById('watermarkSize').value);
+                const watermarkColor = document.getElementById('watermarkColor').value;
+                const watermarkOpacity = parseFloat(document.getElementById('watermarkOpacity').value);
+                const watermarkPosition = document.getElementById('watermarkPosition').value;
+                const watermarkFont = document.getElementById('watermarkFont').value;
+                const watermarkFontWeight = document.getElementById('watermarkFontWeight').value;
+                const watermarkMargin = parseInt(document.getElementById('watermarkMargin').value);
+
+                ctx.save();
+                
+                // 设置水印样式
+                ctx.font = `${watermarkFontWeight} ${watermarkSize}px ${watermarkFont}`;
+                ctx.fillStyle = watermarkColor;
+                ctx.globalAlpha = watermarkOpacity;
+
+                // 计算文字尺寸
+                const metrics = ctx.measureText(watermarkText);
+                const textWidth = metrics.width;
+                const textHeight = watermarkSize;
+
+                // 根据位置计算坐标
+                let x, y;
+                switch (watermarkPosition) {
+                    case 'top-left':
+                        x = watermarkMargin;
+                        y = watermarkMargin + textHeight;
+                        break;
+                    case 'top-right':
+                        x = canvasWidth - textWidth - watermarkMargin;
+                        y = watermarkMargin + textHeight;
+                        break;
+                    case 'bottom-left':
+                        x = watermarkMargin;
+                        y = canvasHeight - watermarkMargin;
+                        break;
+                    case 'bottom-right':
+                        x = canvasWidth - textWidth - watermarkMargin;
+                        y = canvasHeight - watermarkMargin;
+                        break;
+                    case 'center':
+                        x = (canvasWidth - textWidth) / 2;
+                        y = (canvasHeight + textHeight) / 2;
+                        break;
+                    case 'diagonal-top-left':
+                        // 对角线左上：从左上到右下，位置在左上区域
+                        x = watermarkMargin;
+                        y = watermarkMargin + textHeight;
+                        break;
+                    case 'diagonal-top-right':
+                        // 对角线右上：从右上到左下，位置在右上区域
+                        x = canvasWidth - textWidth - watermarkMargin;
+                        y = watermarkMargin + textHeight;
+                        break;
+                    case 'diagonal-bottom-left':
+                        // 对角线左下：从左下到右上，位置在左下区域
+                        x = watermarkMargin;
+                        y = canvasHeight - watermarkMargin;
+                        break;
+                    case 'diagonal-bottom-right':
+                        // 对角线右下：从右下到左上，位置在右下区域
+                        x = canvasWidth - textWidth - watermarkMargin;
+                        y = canvasHeight - watermarkMargin;
+                        break;
+                    default:
+                        x = canvasWidth - textWidth - watermarkMargin;
+                        y = canvasHeight - watermarkMargin;
+                }
+
+                // 如果是斜对角线位置，添加旋转效果
+                if (watermarkPosition.startsWith('diagonal-')) {
+                    // 计算中心点用于旋转
+                    const centerX = x + textWidth / 2;
+                    const centerY = y - textHeight / 2;
+                    
+                    // 根据对角线方向设置旋转角度
+                    let rotation = 0;
+                    switch (watermarkPosition) {
+                        case 'diagonal-top-left':
+                        case 'diagonal-bottom-right':
+                            rotation = Math.atan2(canvasHeight, canvasWidth); // 主对角线
+                            break;
+                        case 'diagonal-top-right':
+                        case 'diagonal-bottom-left':
+                            rotation = -Math.atan2(canvasHeight, canvasWidth); // 副对角线
+                            break;
+                    }
+                    
+                    // 应用旋转
+                    ctx.translate(centerX, centerY);
+                    ctx.rotate(rotation);
+                    ctx.translate(-centerX, -centerY);
+                }
+
+                // 绘制水印文字
+                ctx.fillText(watermarkText, x, y);
+
+                ctx.restore();
+            }
+
+            generateSubtitleImage() {
+                const subtitleHeight = parseInt(document.getElementById('subtitleHeight').value);
+                const fontSize = parseInt(document.getElementById('fontSize').value);
+                const fontColor = document.getElementById('fontColor').value;
+                const outlineColor = document.getElementById('outlineColor').value;
+                const fontFamily = document.getElementById('fontFamily').value;
+                const fontWeight = document.getElementById('fontWeight').value;
+                const subtitleText = document.getElementById('subtitleText').value;
+
+                this.showStatus('正在生成字幕图片...', 'info');
+                
+                try {
+                    // 使用与预览完全相同的渲染逻辑
+                    this.drawImageWithSubtitles(subtitleHeight, fontSize, fontColor, outlineColor, fontFamily, fontWeight, subtitleText, true);
+                    
+                    // 绘制专属水印
+                    this.drawWatermark(this.ctx, this.canvas.width, this.canvas.height);
+                    
+                    this.processedImage = this.canvas.toDataURL();
+                    document.getElementById('saveBtn').disabled = false;
+                    this.showStatus('字幕图片生成成功！', 'success');
+                } catch (error) {
+                    this.showStatus('生成失败：' + error.message, 'error');
+                }
+            }
+
+            saveImage() {
+                if (!this.processedImage) {
+                    this.showStatus('请先生成字幕图片', 'error');
+                    return;
+                }
+
+                const link = document.createElement('a');
+                link.download = '字幕图片_' + new Date().getTime() + '.png';
+                link.href = this.processedImage;
+                link.click();
+                
+                this.showStatus('图片保存成功！', 'success');
+            }
+
+            showStatus(message, type) {
+                const statusDiv = document.getElementById('statusMessage');
+                statusDiv.innerHTML = message;
+                statusDiv.className = `status-message status-${type}`;
+                
+                setTimeout(() => {
+                    statusDiv.innerHTML = '';
+                    statusDiv.className = '';
+                }, 3000);
+            }
+        }
+
+        // 初始化应用
+        document.addEventListener('DOMContentLoaded', () => {
+            new ImageSubtitleGenerator();
+        });
+    </script>
+</body>
+</html>
